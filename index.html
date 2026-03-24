@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Engagement Platform</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+</head>
+<body>
+
+
+<div id="auth-page">
+    <div class="auth-box">
+        <div class="auth-logo">
+            <h2>🏘️ Community Connect</h2>
+            <p>Empowering communities through collaboration</p>
+        </div>
+        <div class="auth-tabs">
+            <button class="auth-tab active" onclick="switchTab('login')">Login</button>
+            <button class="auth-tab" onclick="switchTab('signup')">Sign Up</button>
+            <button class="auth-tab admin-tab" onclick="switchTab('admin')">🔐 Admin</button>
+        </div>
+        <div class="auth-form active" id="login-form">
+            <h3>Welcome Back! 👋</h3>
+            <p class="sub">Login to your account to continue</p>
+            <div class="demo-hint">
+                <strong>💡 Demo Account:</strong>
+                Email: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="9efafbf3f1defdf1f3f3ebf0f7eae7b0fdf1f3">[email&#160;protected]</a> &nbsp;|&nbsp; Password: demo123
+            </div>
+            <div class="a-group">
+                <label>Email Address</label>
+                <input type="email" id="login-email" placeholder="Enter your email">
+                <div class="err-msg" id="le-err">Please enter a valid email address</div>
+            </div>
+            <div class="a-group">
+                <label>Password</label>
+                <input type="password" id="login-pass" placeholder="Enter your password">
+                <div class="err-msg" id="lp-err">Invalid email or password!</div>
+            </div>
+            <button class="auth-btn" onclick="handleLogin()">Login →</button>
+            <div class="auth-switch">Don't have an account? <a onclick="switchTab('signup')">Sign Up here</a></div>
+        </div>
+        <div class="auth-form" id="signup-form">
+            <h3>Create Account ✨</h3>
+            <p class="sub">Join your community platform today</p>
+            <div class="a-group"><label>Full Name</label><input type="text" id="signup-name" placeholder="Enter your full name"><div class="err-msg" id="sn-err">Please enter your name</div></div>
+            <div class="a-group"><label>Email Address</label><input type="email" id="signup-email" placeholder="Enter your email"><div class="err-msg" id="se-err">Please enter a valid email</div></div>
+            <div class="a-group"><label>Password</label><input type="password" id="signup-pass" placeholder="Create a password (min 6 chars)"><div class="err-msg" id="sp-err">Password must be at least 6 characters</div></div>
+            <div class="a-group"><label>Confirm Password</label><input type="password" id="signup-confirm" placeholder="Re-enter your password"><div class="err-msg" id="sc-err">Passwords do not match</div></div>
+            <button class="auth-btn" onclick="handleSignup()">Create Account →</button>
+            <div class="auth-switch">Already have an account? <a onclick="switchTab('login')">Login here</a></div>
+        </div>
+        <div class="auth-form" id="admin-form">
+            <h3>Admin Login 🔐</h3>
+            <p class="sub">Access the admin control panel</p>
+            <div class="demo-hint" style="background:#fef3c7;border-color:#fcd34d;color:#92400e;">
+                <strong>🔑 Admin Credentials:</strong>
+                Email: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="d8b9bcb5b1b698bbb7b5b5adb6b1aca1f6bbb7b5">[email&#160;protected]</a> &nbsp;|&nbsp; Password: admin123
+            </div>
+            <div class="a-group">
+                <label>Admin Email</label>
+                <input type="email" id="admin-email" placeholder="Enter admin email">
+                <div class="err-msg" id="ae-err">Please enter a valid email</div>
+            </div>
+            <div class="a-group">
+                <label>Admin Password</label>
+                <input type="password" id="admin-pass" placeholder="Enter admin password">
+                <div class="err-msg" id="ap-err">Invalid admin credentials!</div>
+            </div>
+            <button class="auth-btn" style="background:linear-gradient(135deg,#d97706,#b45309);" onclick="handleAdminLogin()">Login as Admin →</button>
+        </div>
+    </div>
+</div>
+
+
+<div id="main-site">
+
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo"><h2>🏘️ Community Connect</h2></div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#report">Report Issue</a></li>
+                <li><a href="#ideas">Share Ideas</a></li>
+                <li><a href="#issues">Active Issues</a></li>
+                <li><a href="#map">Issue Map</a></li>
+                <li><a href="#volunteer">Volunteer</a></li>
+                <li><a href="#about">About</a></li>
+            </ul>
+            <div class="nav-user">
+                <div class="nav-avatar" id="nav-avatar">U</div>
+                <span class="nav-name" id="nav-name">User</span>
+                <button class="logout-btn" onclick="handleLogout()">Logout</button>
+            </div>
+            <div class="menu-toggle"><span></span><span></span><span></span></div>
+        </div>
+    </nav>
+
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <div class="welcome-badge">👋 Welcome back, <span id="hero-username">User</span>!</div>
+            <h1 class="animate-fade-in">Your Voice, Your Community</h1>
+            <p class="animate-fade-in-delay">Report Issues • Share Ideas • Collaborate on Solutions</p>
+            <div class="hero-buttons">
+                <a href="#report" class="cta-button primary">Report an Issue</a>
+                <a href="#ideas" class="cta-button secondary">Share an Idea</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats-banner">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-icon">📋</div><h3 id="stat-issues">247</h3><p>Issues Reported</p></div>
+                <div class="stat-card"><div class="stat-icon">✅</div><h3 id="stat-resolved">189</h3><p>Issues Resolved</p></div>
+                <div class="stat-card"><div class="stat-icon">💡</div><h3 id="stat-ideas">156</h3><p>Ideas Shared</p></div>
+                <div class="stat-card"><div class="stat-icon">👥</div><h3>1243</h3><p>Active Members</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="features">
+        <div class="container">
+            <h2 class="section-title">Platform Features</h2>
+            <div class="features-grid">
+                <div class="feature-card"><div class="feature-icon">🚨</div><h3>Report Local Issues</h3><p>Report problems like potholes, street lights, water supply, garbage collection with photo evidence.</p></div>
+                <div class="feature-card"><div class="feature-icon">💬</div><h3>Share Ideas & Suggestions</h3><p>Propose improvements for your neighborhood, schools, parks, and local infrastructure.</p></div>
+                <div class="feature-card"><div class="feature-icon">🤝</div><h3>Collaborate & Discuss</h3><p>Comment on issues, vote on ideas, and work together with neighbors to find solutions.</p></div>
+                <div class="feature-card"><div class="feature-icon">🗺️</div><h3>Live Issue Map</h3><p>View all reported issues on an interactive map. See exactly where problems are in your city.</p></div>
+                <div class="feature-card"><div class="feature-icon">🔔</div><h3>Real-Time Updates</h3><p>Get notifications when your reported issue is being addressed or resolved.</p></div>
+                <div class="feature-card"><div class="feature-icon">📊</div><h3>Transparency Dashboard</h3><p>Track issue resolution rates and monitor how authorities are responding to reports.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="report" class="report-section">
+        <div class="container">
+            <h2 class="section-title">Report a Community Issue</h2>
+            <div class="form-container">
+                <form id="reportForm">
+                    <div class="form-row">
+                        <div class="form-group"><label>Your Name</label><input type="text" id="r-name" placeholder="Enter your name" required></div>
+                        <div class="form-group"><label>Contact Number</label><input type="tel" placeholder="Enter your phone number" required></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Issue Category</label>
+                            <select id="r-category" required>
+                                <option value="">Select category</option>
+                                <option>Roads & Infrastructure</option>
+                                <option>Water Supply</option>
+                                <option>Electricity & Street Lights</option>
+                                <option>Garbage & Sanitation</option>
+                                <option>Drainage & Sewage</option>
+                                <option>Parks & Gardens</option>
+                                <option>Schools & Education</option>
+                                <option>Healthcare Facilities</option>
+                                <option>Safety & Security</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Priority Level</label>
+                            <select id="r-priority" required>
+                                <option value="">Select priority</option>
+                                <option>Low - Can wait</option>
+                                <option>Medium - Needs attention</option>
+                                <option>High - Urgent</option>
+                                <option>Critical - Emergency</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Location (Area / Landmark)</label><input type="text" id="r-location" placeholder="e.g. Fatehsagar Road, Hiran Magri Sector 11" required></div>
+                        <div class="form-group">
+                            <label>City</label>
+                            <select id="r-city" required>
+                                <option value="">Select city</option>
+                                <option>Udaipur</option>
+                                <option>Jaipur</option>
+                                <option>Jodhpur</option>
+                                <option>Kota</option>
+                                <option>Ajmer</option>
+                                <option>Bikaner</option>
+                                <option>Alwar</option>
+                                <option>Bharatpur</option>
+                                <option>Sikar</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group"><label>Issue Title</label><input type="text" id="r-title" placeholder="Brief title of the issue" required></div>
+                    <div class="form-group"><label>Detailed Description</label><textarea id="r-desc" rows="5" placeholder="Describe the issue in detail..." required></textarea></div>
+                    <div class="form-group">
+                        <label>Upload Photo (Optional)</label>
+                        <input type="file" accept="image/*" multiple>
+                        <small>You can upload multiple photos as evidence</small>
+                    </div>
+                    <button type="submit" class="submit-btn"><span>Submit Report</span><span class="btn-icon">📤</span></button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section id="ideas" class="ideas-section">
+        <div class="container">
+            <h2 class="section-title">Share Your Ideas</h2>
+            <div class="form-container">
+                <form id="ideaForm">
+                    <div class="form-row">
+                        <div class="form-group"><label>Your Name</label><input type="text" id="i-name" placeholder="Enter your name" required></div>
+                        <div class="form-group"><label>Email Address</label><input type="email" id="i-email" placeholder="Enter your email" required></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Idea Category</label>
+                        <select required>
+                            <option value="">Select category</option>
+                            <option>Environment & Sustainability</option>
+                            <option>Transportation & Mobility</option>
+                            <option>Digital Literacy & Technology</option>
+                            <option>Education & Youth Development</option>
+                            <option>Healthcare & Wellness</option>
+                            <option>Arts, Culture & Recreation</option>
+                            <option>Local Economy & Jobs</option>
+                            <option>Community Events & Social</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>Idea Title</label><input type="text" id="i-title" placeholder="Give your idea a catchy title" required></div>
+                    <div class="form-group"><label>Describe Your Idea</label><textarea id="i-desc" rows="6" placeholder="Explain your idea, how it benefits the community, and how it could be implemented..." required></textarea></div>
+                    <div class="form-group"><label>Expected Impact</label><textarea id="i-impact" rows="3" placeholder="How will this idea benefit the community?" required></textarea></div>
+                    <button type="submit" class="submit-btn"><span>Share Idea</span><span class="btn-icon">💡</span></button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section id="issues" class="active-issues">
+        <div class="container">
+            <h2 class="section-title">Recent Community Issues</h2>
+            <div class="filter-tabs">
+                <button class="tab-btn active" data-filter="all">All Issues</button>
+                <button class="tab-btn" data-filter="pending">Pending</button>
+                <button class="tab-btn" data-filter="progress">In Progress</button>
+                <button class="tab-btn" data-filter="resolved">Resolved</button>
+            </div>
+            <div class="issues-grid">
+                <div class="issue-card" data-status="progress">
+                    <div class="issue-header"><span class="issue-badge progress">In Progress</span><span class="issue-date">2 days ago</span></div>
+                    <h3>Broken Street Lights near Fatehsagar Lake</h3>
+                    <p class="issue-location">📍 Fatehsagar Road, Near Boat Club</p>
+                    <p class="issue-desc">Multiple street lights non-functional on the lakeside road for 3 weeks. Evening walkers and tourists face safety risk.</p>
+                    <div class="issue-meta"><span class="category">⚡ Electricity</span><span class="priority high">High Priority</span></div>
+                    <div class="issue-engagement"><button class="vote-btn">👍 <span>56</span></button><button class="comment-btn">💬 <span>14 comments</span></button></div>
+                </div>
+                <div class="issue-card" data-status="resolved">
+                    <div class="issue-header"><span class="issue-badge resolved">✓ Resolved</span><span class="issue-date">1 week ago</span></div>
+                    <h3>Pothole on Sukhadia Circle Ring Road</h3>
+                    <p class="issue-location">📍 Sukhadia Circle, Near Celebration Mall</p>
+                    <p class="issue-desc">Large pothole fixed by UIT after community reporting. Great example of platform impact!</p>
+                    <div class="issue-meta"><span class="category">🛣️ Roads</span><span class="priority critical">Critical</span></div>
+                    <div class="issue-engagement"><button class="vote-btn">👍 <span>89</span></button><button class="comment-btn">💬 <span>27 comments</span></button></div>
+                </div>
+                <div class="issue-card" data-status="pending">
+                    <div class="issue-header"><span class="issue-badge pending">Pending</span><span class="issue-date">3 days ago</span></div>
+                    <h3>Irregular Water Supply in Hiran Magri</h3>
+                    <p class="issue-location">📍 Hiran Magri Sector 11, Udaipur</p>
+                    <p class="issue-desc">Water supply available only 1–2 hours daily for past 3 weeks. Residents struggling especially in summer heat.</p>
+                    <div class="issue-meta"><span class="category">💧 Water Supply</span><span class="priority high">High Priority</span></div>
+                    <div class="issue-engagement"><button class="vote-btn">👍 <span>112</span></button><button class="comment-btn">💬 <span>34 comments</span></button></div>
+                </div>
+                <div class="issue-card" data-status="progress">
+                    <div class="issue-header"><span class="issue-badge progress">In Progress</span><span class="issue-date">5 days ago</span></div>
+                    <h3>Garbage Overflowing at Bapu Bazaar</h3>
+                    <p class="issue-location">📍 Bapu Bazaar Market Area, Old City</p>
+                    <p class="issue-desc">Garbage bins overflowing for days near the main market. Causing bad odour and health hazard.</p>
+                    <div class="issue-meta"><span class="category">🗑️ Garbage</span><span class="priority medium">Medium Priority</span></div>
+                    <div class="issue-engagement"><button class="vote-btn">👍 <span>67</span></button><button class="comment-btn">💬 <span>19 comments</span></button></div>
+                </div>
+                <div class="issue-card" data-status="pending">
+                    <div class="issue-header"><span class="issue-badge pending">Pending</span><span class="issue-date">1 day ago</span></div>
+                    <h3>No Speed Breakers Near Delhi Public School</h3>
+                    <p class="issue-location">📍 DPS Road, Pratap Nagar, Udaipur</p>
+                    <p class="issue-desc">Vehicles overspeed near school zone during morning hours. Urgent need for student safety.</p>
+                    <div class="issue-meta"><span class="category">🚸 Safety</span><span class="priority high">High Priority</span></div>
+                    <div class="issue-engagement"><button class="vote-btn">👍 <span>143</span></button><button class="comment-btn">💬 <span>41 comments</span></button></div>
+                </div>
+                <div class="issue-card" data-status="resolved">
+                    <div class="issue-header"><span class="issue-badge resolved">✓ Resolved</span><span class="issue-date">2 weeks ago</span></div>
+                    <h3>Gulab Bagh Park Equipment Broken</h3>
+                    <p class="issue-location">📍 Gulab Bagh, Chetak Circle Area</p>
+                    <p class="issue-desc">Children's play equipment repaired and grass cleaned within 10 days of reporting.</p>
+                    <div class="issue-meta"><span class="category">🌳 Parks</span><span class="priority low">Low Priority</span></div>
+                    <div class="issue-engagement"><button class="vote-btn">👍 <span>44</span></button><button class="comment-btn">💬 <span>11 comments</span></button></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+ 
+    <section id="map" class="map-section">
+        <div class="container">
+            <h2 class="section-title">Live Issue Map</h2>
+            <p class="section-sub">See all reported community issues pinned on the map. Click any marker to view details.</p>
+            <div class="map-legend">
+                <span class="legend-item"><span class="legend-dot pending-dot"></span> Pending</span>
+                <span class="legend-item"><span class="legend-dot progress-dot"></span> In Progress</span>
+                <span class="legend-item"><span class="legend-dot resolved-dot"></span> Resolved</span>
+            </div>
+            <div id="community-map"></div>
+        </div>
+    </section>
+
+    <section id="volunteer" class="volunteer-section">
+        <div class="container">
+            <h2 class="section-title">Volunteer with Us</h2>
+            <p class="section-sub">Join hands with fellow citizens to make our city cleaner, greener and safer.</p>
+            <div class="vol-drives-grid">
+                <div class="vol-drive-card">
+                    <div class="vol-drive-icon" style="background:#dbeafe;">🌊</div>
+                    <h3>Fatehsagar Lake Cleaning Drive</h3>
+                    <p>Join us to clean the banks of Fatehsagar Lake. Equipment provided. Open to all age groups.</p>
+                    <div class="vol-drive-meta"><span>📅 Every Sunday</span><span>⏰ 6:30 AM</span></div>
+                    <div class="vol-slots">18 slots remaining</div>
+                    <button class="join-btn" onclick="joinDrive(this)">Join Drive</button>
+                </div>
+                <div class="vol-drive-card">
+                    <div class="vol-drive-icon" style="background:#d1fae5;">🌱</div>
+                    <h3>Tree Plantation — Hiran Magri</h3>
+                    <p>Plant saplings across Hiran Magri residential areas. Help make the city greener.</p>
+                    <div class="vol-drive-meta"><span>📅 Sat, Feb 8</span><span>⏰ 7:00 AM</span></div>
+                    <div class="vol-slots">31 slots remaining</div>
+                    <button class="join-btn" onclick="joinDrive(this)">Join Drive</button>
+                </div>
+                <div class="vol-drive-card">
+                    <div class="vol-drive-icon" style="background:#ede9fe;">📚</div>
+                    <h3>Digital Literacy for Senior Citizens</h3>
+                    <p>Teach UPI, mobile banking, and online govt services to senior citizens in your ward.</p>
+                    <div class="vol-drive-meta"><span>📅 Every Sunday</span><span>⏰ 10:00 AM</span></div>
+                    <div class="vol-slots">9 slots remaining</div>
+                    <button class="join-btn" onclick="joinDrive(this)">Join Drive</button>
+                </div>
+                <div class="vol-drive-card">
+                    <div class="vol-drive-icon" style="background:#fef3c7;">🏥</div>
+                    <h3>Free Health Camp — Bedla Village</h3>
+                    <p>Volunteer as coordinators and helpers for a free health check-up camp.</p>
+                    <div class="vol-drive-meta"><span>📅 Sat, Feb 15</span><span>⏰ 9:00 AM</span></div>
+                    <div class="vol-slots">6 slots remaining</div>
+                    <button class="join-btn" onclick="joinDrive(this)">Join Drive</button>
+                </div>
+            </div>
+            <div class="form-container" style="margin-top:3rem;">
+                <h3 style="font-size:1.5rem;font-weight:700;margin-bottom:0.5rem;color:#1e293b;">Register as a Volunteer</h3>
+                <p style="color:#64748b;margin-bottom:1.5rem;">Fill this form and our team will contact you for upcoming drives.</p>
+                <form id="volunteerForm">
+                    <div class="form-row">
+                        <div class="form-group"><label>Full Name</label><input type="text" id="v-name" placeholder="Enter your full name" required></div>
+                        <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="Enter your phone number" required></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Your Area / Ward</label><input type="text" placeholder="e.g. Hiran Magri, Pratap Nagar, Old City" required></div>
+                        <div class="form-group"><label>Availability</label><select required><option value="">Select availability</option><option>Weekends only</option><option>Weekdays only</option><option>Any time</option><option>Specific events only</option></select></div>
+                    </div>
+                    <div class="form-group"><label>Skills / Interests</label><select required><option value="">Select your skill</option><option>Cleaning & Sanitation</option><option>Tree Plantation</option><option>Teaching / Education</option><option>Healthcare / Medical</option><option>Photography / Documentation</option><option>Tech & Digital Help</option><option>Event Management</option></select></div>
+                    <div class="form-group"><label>Why do you want to volunteer?</label><textarea rows="3" placeholder="Tell us briefly about your motivation..."></textarea></div>
+                    <button type="submit" class="submit-btn"><span>Register as Volunteer</span><span class="btn-icon">🙋</span></button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="about">
+        <div class="container">
+            <h2 class="section-title">About Community Connect</h2>
+            <div class="about-content">
+                <div class="about-text">
+                    <p>Community Connect is a digital platform designed to empower citizens to actively participate in improving their neighborhoods. We bridge the gap between community members and local authorities by providing a transparent, efficient way to report issues, share ideas, and collaborate on solutions.</p>
+                    <div class="about-features">
+                        <div class="about-feature"><h3>🎯 Our Mission</h3><p>To create a more responsive, engaged, and collaborative community where every voice matters and every issue gets addressed.</p></div>
+                        <div class="about-feature"><h3>🌟 Our Vision</h3><p>A future where technology brings communities together, making local governance more transparent and citizen-centric.</p></div>
+                        <div class="about-feature"><h3>💪 How We Help</h3><p>By providing tools to report local issues, track resolution progress, share improvement ideas, and join volunteer community drives.</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+<div id="admin-dashboard" style="display:none;">
+    <nav class="navbar" style="background:linear-gradient(135deg,#92400e,#b45309);">
+        <div class="container">
+            <div class="logo"><h2>⚙️ Admin Panel</h2></div>
+            <div class="admin-nav-tabs">
+                <button class="admin-nav-btn active" onclick="showAdminTab('overview')">📊 Overview</button>
+                <button class="admin-nav-btn" onclick="showAdminTab('issues')">🚨 Issues</button>
+                <button class="admin-nav-btn" onclick="showAdminTab('ideas')">💡 Ideas</button>
+                <button class="admin-nav-btn" onclick="showAdminTab('users')">👥 Users</button>
+                <button class="admin-nav-btn" onclick="showAdminTab('volunteers')">🤝 Volunteers</button>
+            </div>
+            <div class="nav-user">
+                <div class="nav-avatar" style="background:rgba(255,255,255,0.25);">A</div>
+                <span class="nav-name">Admin</span>
+                <button class="logout-btn" onclick="handleAdminLogout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div style="padding-top:80px;min-height:100vh;background:#f1f5f9;">
+
+   
+        <div class="admin-tab-content" id="tab-overview">
+            <div class="admin-header">
+                <h2>📊 Dashboard Overview</h2>
+                <p>Welcome back, Admin! Here's what's happening in your community.</p>
+            </div>
+            <div class="admin-stats-grid">
+                <div class="admin-stat-card" style="border-top:4px solid #ef4444;">
+                    <div class="ast-icon" style="background:#fee2e2;color:#ef4444;">🚨</div>
+                    <div class="ast-info">
+                        <h3 id="adm-stat-issues">247</h3>
+                        <p>Total Issues</p>
+                        <span class="ast-badge" style="background:#fee2e2;color:#ef4444;">+12 this week</span>
+                    </div>
+                </div>
+                <div class="admin-stat-card" style="border-top:4px solid #f59e0b;">
+                    <div class="ast-icon" style="background:#fef3c7;color:#d97706;">⏳</div>
+                    <div class="ast-info">
+                        <h3 id="adm-stat-pending">58</h3>
+                        <p>Pending Issues</p>
+                        <span class="ast-badge" style="background:#fef3c7;color:#92400e;">Needs attention</span>
+                    </div>
+                </div>
+                <div class="admin-stat-card" style="border-top:4px solid #2563eb;">
+                    <div class="ast-icon" style="background:#dbeafe;color:#2563eb;">🔧</div>
+                    <div class="ast-info">
+                        <h3 id="adm-stat-progress">18</h3>
+                        <p>In Progress</p>
+                        <span class="ast-badge" style="background:#dbeafe;color:#1e40af;">Being handled</span>
+                    </div>
+                </div>
+                <div class="admin-stat-card" style="border-top:4px solid #10b981;">
+                    <div class="ast-icon" style="background:#d1fae5;color:#10b981;">✅</div>
+                    <div class="ast-info">
+                        <h3 id="adm-stat-resolved">189</h3>
+                        <p>Resolved</p>
+                        <span class="ast-badge" style="background:#d1fae5;color:#065f46;">76% resolution rate</span>
+                    </div>
+                </div>
+                <div class="admin-stat-card" style="border-top:4px solid #7c3aed;">
+                    <div class="ast-icon" style="background:#ede9fe;color:#7c3aed;">💡</div>
+                    <div class="ast-info">
+                        <h3>156</h3>
+                        <p>Ideas Submitted</p>
+                        <span class="ast-badge" style="background:#ede9fe;color:#6d28d9;">+8 this week</span>
+                    </div>
+                </div>
+                <div class="admin-stat-card" style="border-top:4px solid #0891b2;">
+                    <div class="ast-icon" style="background:#cffafe;color:#0891b2;">👥</div>
+                    <div class="ast-info">
+                        <h3 id="adm-stat-users">1</h3>
+                        <p>Registered Users</p>
+                        <span class="ast-badge" style="background:#cffafe;color:#155e75;">+3 today</span>
+                    </div>
+                </div>
+            </div>
+
+       
+            <div class="admin-charts-row">
+                <div class="admin-chart-box">
+                    <h3>📈 Issues by Category</h3>
+                    <div class="bar-chart-wrap">
+                        <div class="bar-row"><span class="bar-label">Roads</span><div class="bar-track"><div class="bar-fill" style="width:72%;background:#ef4444;"></div></div><span class="bar-val">72</span></div>
+                        <div class="bar-row"><span class="bar-label">Water</span><div class="bar-track"><div class="bar-fill" style="width:55%;background:#3b82f6;"></div></div><span class="bar-val">55</span></div>
+                        <div class="bar-row"><span class="bar-label">Electricity</span><div class="bar-track"><div class="bar-fill" style="width:48%;background:#f59e0b;"></div></div><span class="bar-val">48</span></div>
+                        <div class="bar-row"><span class="bar-label">Garbage</span><div class="bar-track"><           <div class="bar-row"><span class="bar-label">Safety</span><div class="bar-track"><div class="bar-fill" style="width:34%;background:#8b5cf6;"></div></div><span class="bar-val">34</span></div>
+                    </div>
+                </div>
+                <div class="admin-chart-box">
+                    <h3>🏙️ Issues by City</h3>
+                    <div class="bar-chart-wrap">
+                        <div class="bar-row"><span class="bar-label">Udaipur</span><div class="bar-track"><div class="bar-fill" style="width:80%;background:#2563eb;"></div></div><span class="bar-val">80</span></div>
+                        <div class="bar-row"><span class="bar-label">Jaipur</span><div class="bar-track"><div class="bar-fill" style="width:65%;background:#7c3aed;"></div></div><span class="bar-val">65</span></div>
+                        <div class="bar-row"><span class="bar-label">Jodhpur</span><div class="bar-track"><div class="bar-fill" style="width:42%;background:#0891b2;"></div></div><span class="bar-val">42</span></div>
+                        <div class="bar-row"><span class="bar-label">Kota</span><div class="bar-track"><div class="bar-fill" style="width:35%;background:#d97706;"></div></div><span class="bar-val">35</span></div>
+                        <div class="bar-row"><span class="bar-label">Others</span><div class="bar-track"><div class="bar-fill" style="width:25%;background:#64748b;"></div></div><span class="bar-val">25</span></div>
+                    </div>
+                </div>
+                <div class="admin-chart-box">
+                    <h3>📊 Resolution Status</h3>
+                    <div class="donut-wrap">
+                        <svg viewBox="0 0 120 120" width="140" height="140">
+                            <circle cx="60" cy="60" r="50" fill="none" stroke="#d1fae5" stroke-width="20"/>
+                            <circle cx="60" cy="60" r="50" fill="none" stroke="#10b981" stroke-width="20" stroke-dasharray="189 58" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+                            <circle cx="60" cy="60" r="50" fill="none" stroke="#2563eb" stroke-width="20" stroke-dasharray="18 229" stroke-dashoffset="-189" transform="rotate(-90 60 60)"/>
+                            <circle cx="60" cy="60" r="50" fill="none" stroke="#f59e0b" stroke-width="20" stroke-dasharray="40 207" stroke-dashoffset="-207" transform="rotate(-90 60 60)"/>
+                            <text x="60" y="55" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">76%</text>
+                            <text x="60" y="70" text-anchor="middle" font-size="8" fill="#64748b">Resolved</text>
+                        </svg>
+                        <div class="donut-legend">
+                            <div><span style="background:#10b981;"></span> Resolved (189)</div>
+                            <div><span style="background:#2563eb;"></span> In Progress (18)</div>
+                            <div><span style="background:#f59e0b;"></span> Pending (58)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="admin-tab-content" id="tab-issues" style="display:none;">
+            <div class="admin-header">
+                <h2>🚨 Manage Issues</h2>
+                <p>Review and update the status of all reported community issues.</p>
+            </div>
+            <div class="admin-table-box">
+                <div class="admin-table-top">
+                    <input type="text" placeholder="🔍 Search issues..." oninput="filterAdminIssues(this.value)" class="admin-search">
+                    <div class="admin-filter-btns">
+                        <button class="af-btn active" onclick="filterByStatus('all',this)">All</button>
+                        <button class="af-btn" onclick="filterByStatus('pending',this)">Pending</button>
+                        <button class="af-btn" onclick="filterByStatus('progress',this)">In Progress</button>
+                        <button class="af-btn" onclick="filterByStatus('resolved',this)">Resolved</button>
+                    </div>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table" id="admin-issues-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Issue Title</th>
+                                <th>Location</th>
+                                <th>Category</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-issues-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-tab-content" id="tab-ideas" style="display:none;">
+            <div class="admin-header">
+                <h2>💡 Manage Ideas</h2>
+                <p>Review ideas submitted by community members.</p>
+            </div>
+            <div class="admin-table-box">
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr><th>#</th><th>Idea Title</th><th>Category</th><th>Submitted By</th><th>Votes</th><th>Status</th><th>Action</th></tr>
+                        </thead>
+                        <tbody id="admin-ideas-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+      
+        <div class="admin-tab-content" id="tab-users" style="display:none;">
+            <div class="admin-header">
+                <h2>👥 Registered Users</h2>
+                <p>All users registered on the Community Connect platform.</p>
+            </div>
+            <div class="admin-table-box">
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr><th>#</th><th>Name</th><th>Email</th><th>Issues Reported</th><th>Joined</th><th>Status</th></tr>
+                        </thead>
+                        <tbody id="admin-users-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+       
+        <div class="admin-tab-content" id="tab-volunteers" style="display:none;">
+            <div class="admin-header">
+                <h2>🤝 Volunteer Registrations</h2>
+                <p>Citizens who have registered to volunteer for community drives.</p>
+            </div>
+            <div class="admin-table-box">
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr><th>#</th><th>Name</th><th>Area / Ward</th><th>Skill</th><th>Availability</th><th>Action</th></tr>
+                        </thead>
+                        <tbody id="admin-volunteers-tbody">
+                            <tr><td>1</td><td>Ramesh Sharma</td><td>Hiran Magri</td><td>Cleaning & Sanitation</td><td>Weekends only</td><td><button class="adm-action-btn approve-btn">✅ Approve</button></td></tr>
+                            <tr><td>2</td><td>Priya Mehta</td><td>Pratap Nagar</td><td>Teaching / Education</td><td>Any time</td><td><button class="adm-action-btn approve-btn">✅ Approve</button></td></tr>
+                            <tr><td>3</td><td>Suresh Patel</td><td>Old City</td><td>Healthcare / Medical</td><td>Specific events only</td><td><button class="adm-action-btn approve-btn">✅ Approve</button></td></tr>
+                            <tr><td>4</td><td>Anita Singh</td><td>Chetak Circle</td><td>Tree Plantation</td><td>Weekends only</td><td><button class="adm-action-btn approve-btn">✅ Approve</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section"><h3>🏘️ Community Connect</h3><p>Empowering communities through technology and collaboration.</p><p>Making every voice heard.</p></div>
+                <div class="footer-section"><h4>Quick Links</h4><ul><li><a href="#home">Home</a></li><li><a href="#features">Features</a></li><li><a href="#report">Report Issue</a></li><li><a href="#ideas">Share Ideas</a></li><li><a href="#map">Issue Map</a></li><li><a href="#volunteer">Volunteer</a></li></ul></div>
+                <div class="footer-section"><h4>Issue Categories</h4><ul><li><a href="#report">Roads & Infrastructure</a></li><li><a href="#report">Water Supply</a></li><li><a href="#report">Electricity</a></li><li><a href="#report">Garbage & Sanitation</a></li><li><a href="#report">Safety & Security</a></li></ul></div>
+                <div class="footer-section"><h4>Contact Us</h4><p>📧 <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="d2b1bdbcbcb7b1a692b1bdbfbfa7bcbba6abfcbda0b5">[email&#160;protected]</a></p><p>📞 1800-XXX-XXXX (Toll Free)</p><p>🕐 Mon–Sat: 9 AM – 6 PM</p></div>
+            </div>
+            <div class="footer-bottom"><p>© 2025 Community Connect Platform. Built for better communities. 🏘️</p></div>
+     
+    </footer>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
